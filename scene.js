@@ -4,7 +4,7 @@
   'use strict';
 
   const BLEED = 0.2;          // přesah vrstev přes okraj, aby rozmazání nesvítilo na krajích
-  const LAYERS = ['sky', 'back', 'lights', 'person3', 'person2', 'person', 'front'];
+  const LAYERS = ['sky', 'back', 'lights', 'person3', 'person2', 'person', 'front', 'marks'];
   // druhá a třetí osoba: posun do strany (m), svetr, rukávy
   const EXTRAS = [
     { layer: 'person2', x: 0.7, top: '#3f7fb5', arm: '#356d9c' },
@@ -56,7 +56,8 @@
     return layers;
   }
 
-  // p: { sensor, f, N, s (mm), bg (mm za postavou), people (1–3), gap (mm mezi osobami) }
+  // p: { sensor, f, N, s (mm), bg (mm za postavou), people (1–3), gap (mm mezi osobami),
+  //      far (mm, zadní mez ostrosti) }
   function render(stage, layers, p) {
     const W = stage.clientWidth, Hh = stage.clientHeight;
     if (!W) return;
@@ -113,6 +114,13 @@
       drawPerson(ctx[e.layer], sx(e.x, z), sy(0, z), ppm(z), e.top, e.arm);
       setBlur(e.layer, blurPx(d));
     });
+    // šipka nad každou ostrou osobou; u jediné není co rozlišovat
+    if (p.people > 1) {
+      [0].concat(EXTRAS.map(function (e) { return e.x; })).slice(0, p.people).forEach(function (x, i) {
+        const d = p.s + i * p.gap, z = d / 1000;
+        if (d <= p.far) drawMark(ctx.marks, W, sx(x, z), sy(1.76, z));
+      });
+    }
     const frontD = p.s * 0.6;
     drawFront(ctx.front, W, Hh);
 
@@ -227,6 +235,24 @@
       g.arc(sx(x, z), sy(wire(x) - 0.04, z), radius, 0, Math.PI * 2);
       g.fill();
     }
+  }
+
+  // šipka mířící dolů; když je hlava nad záběrem, drží se u horního okraje
+  function drawMark(g, W, x, y) {
+    if (x < 0 || x > W) return;
+    const a = Math.max(W * 0.022, 6);
+    const tip = Math.max(y - a * 0.4, a * 1.6);
+    g.beginPath();
+    g.moveTo(x, tip);
+    g.lineTo(x - a, tip - a * 1.3);
+    g.lineTo(x + a, tip - a * 1.3);
+    g.closePath();
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0,0,0,.65)';
+    g.stroke();
+    g.fillStyle = '#f5a04a';
+    g.fill();
   }
 
   // souřadnice v metrech, počátek u nohou, y roste nahoru

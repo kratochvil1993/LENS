@@ -69,9 +69,8 @@
   <template id="variant">
     <section class="variant">
       <figure class="preview">
-        <div class="stage" role="img" aria-label="Náhled: postava s rozostřeným pozadím a popředím"></div>
+        <div class="stage" role="img" aria-label="Náhled: postava s rozostřeným pozadím a popředím"><span class="tag" data-out="tag" aria-hidden="true"></span></div>
         <span class="badge"></span>
-        <span class="tag" data-out="tag" aria-hidden="true"></span>
         <figcaption data-out="caption"></figcaption>
       </figure>
 
@@ -89,6 +88,7 @@
 
         <div class="results">
           <p class="total">Hloubka ostrosti <strong data-out="total"></strong></p>
+          <p class="diff" data-out="diff" hidden></p>
           <div class="axis" aria-hidden="true">
             <div class="track"><i class="zone"></i><i class="mark subject"></i><i class="mark back"></i></div>
             <div class="ticks"><span style="left:7.86%">0,5 m</span><span style="left:29.16%">2 m</span><span style="left:53.9%">10 m</span><span style="left:89.35%">100 m</span></div>
@@ -99,9 +99,14 @@
             <div><dt>Ostré od</dt><dd data-out="near"></dd></div>
             <div><dt>Ostré do</dt><dd data-out="far"></dd></div>
             <div><dt>Rozostření pozadí</dt><dd data-out="blur"></dd></div>
-            <div><dt>Hyperfokální vzd.</dt><dd data-out="H"></dd></div>
-            <div><dt>Ekv. ohnisko (FF)</dt><dd data-out="eq"></dd></div>
           </dl>
+          <details>
+            <summary>Podrobnosti</summary>
+            <dl>
+              <div><dt>Hyperfokální vzd.</dt><dd data-out="H"></dd></div>
+              <div><dt>Ekv. ohnisko (FF)</dt><dd data-out="eq"></dd></div>
+            </dl>
+          </details>
         </div>
       </div>
     </section>

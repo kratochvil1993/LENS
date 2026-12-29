@@ -128,6 +128,18 @@
     btn.addEventListener('click', function () { state.active = btn.dataset.tab; schedule(); });
   });
 
+  // o kolik se hloubka ostrosti B liší od A
+  function difference(total) {
+    const p = state.a;
+    const other = DOF.compute(p.sensor, p.f, p.N, state.s * 1000).total;
+    if (total === other) return 'stejně jako A';
+    if (total === Infinity) return 'B sahá do nekonečna, A ne';
+    if (other === Infinity) return 'A sahá do nekonečna, B ne';
+    const d = total - other;
+    if (Math.abs(d) < 5) return 'prakticky stejně jako A';
+    return (d > 0 ? '+' : '−') + dist(Math.abs(d)) + ' oproti A';
+  }
+
   function renderView(id) {
     const view = views[id], p = state[id];
     const s = state.s * 1000, bg = state.bg * 1000;
@@ -137,7 +149,7 @@
     const set = function (key, text) { $('[data-out=' + key + ']', node).textContent = text; };
 
     Scene.render(view.stage, view.layers, {
-      sensor: p.sensor, f: p.f, N: p.N, s: s, bg: bg, people: state.people, gap: GAP
+      sensor: p.sensor, f: p.f, N: p.N, s: s, bg: bg, people: state.people, gap: GAP, far: r.far
     });
 
     // první osoba je zaostřená, další stojí za ní
@@ -152,12 +164,17 @@
     $('output', distance).textContent = dist(s);
     set('total', dist(r.total));
     set('tag', dist(r.total));
+    // v porovnání má řádek s rozdílem i A, ať jsou oba sloupce stejně vysoké
+    const diff = $('[data-out=diff]', node);
+    diff.hidden = !state.compare;
+    diff.textContent = id === 'b' && state.compare ? difference(r.total) : '\u00a0';
     set('near', dist(r.near));
     set('far', dist(r.far));
     set('H', dist(r.H));
     set('eq', num(p.f * sensor.crop, 0) + ' mm');
     const blur = DOF.blurOnSensor(p.f, p.N, s, s + bg) / sensor.w * 100;
-    set('blur', blur < 0.1 ? 'téměř žádné' : num(blur, 1) + ' % šířky');
+    set('blur', blur < 0.1 ? 'téměř žádné'
+      : (blur < 1 ? 'mírné' : blur < 3 ? 'výrazné' : 'velmi výrazné') + ' · ' + num(blur, 1) + '\u00a0% šířky');
 
     // osa vzdáleností, logaritmická
     const lo = 300, hi = 200000;
