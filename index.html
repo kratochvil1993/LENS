@@ -32,7 +32,10 @@
     </header>
 
     <div class="toolbar">
-      <label class="bg">Pozadí <select id="bg"></select></label>
+      <div class="options">
+        <label class="bg">Pozadí <select id="bg"></select></label>
+        <label class="bg">Osoby <select id="people"></select></label>
+      </div>
       <div class="actions">
         <button type="button" id="match" hidden>Stejný záběr jako A</button>
         <div class="segmented" role="group" aria-label="Režim zobrazení">
@@ -51,7 +54,7 @@
     <div id="variants"></div>
 
     <label class="distance" id="distance">
-      <span>Vzdálenost od postavy <output></output></span>
+      <span><span data-label>Vzdálenost od postavy</span> <output></output></span>
       <input type="range" min="0" max="1000">
     </label>
 
@@ -90,6 +93,7 @@
             <div class="legend"><span class="k-zone">ostrá zóna</span><span class="k-subject">postava</span><span class="k-back">pozadí</span></div>
           </div>
           <dl>
+            <div class="people-row"><dt>Ostré osoby</dt><dd data-out="people"></dd></div>
             <div><dt>Ostré od</dt><dd data-out="near"></dd></div>
             <div><dt>Ostré do</dt><dd data-out="far"></dd></div>
             <div><dt>Rozostření pozadí</dt><dd data-out="blur"></dd></div>

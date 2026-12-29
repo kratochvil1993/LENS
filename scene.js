@@ -4,7 +4,12 @@
   'use strict';
 
   const BLEED = 0.2;          // přesah vrstev přes okraj, aby rozmazání nesvítilo na krajích
-  const LAYERS = ['sky', 'back', 'lights', 'person', 'front'];
+  const LAYERS = ['sky', 'back', 'lights', 'person3', 'person2', 'person', 'front'];
+  // druhá a třetí osoba: posun do strany (m), svetr, rukávy
+  const EXTRAS = [
+    { layer: 'person2', x: 0.7, top: '#3f7fb5', arm: '#356d9c' },
+    { layer: 'person3', x: -0.75, top: '#d9a13b', arm: '#bd8a2e' }
+  ];
   const TILE_M = 2;           // jedna dlaždice listí = 2 m ve skutečnosti
   const TILE_PX = 512;
 
@@ -51,7 +56,7 @@
     return layers;
   }
 
-  // p: { sensor, f, N, s (mm), bg (mm za postavou) }
+  // p: { sensor, f, N, s (mm), bg (mm za postavou), people (1–3), gap (mm mezi osobami) }
   function render(stage, layers, p) {
     const W = stage.clientWidth, Hh = stage.clientHeight;
     if (!W) return;
@@ -101,7 +106,13 @@
     drawSky(ctx.sky, W, Hh, sy(aimY, 1), ppm);
     drawBackground(ctx.back, W, Hh, back, ppm, sx, sy);
     drawLights(ctx.lights, W, Hh, back, blurPx(back * 1000), ppm, sx, sy);
-    drawPerson(ctx.person, sx(0, s), sy(0, s), ppm(s));
+    drawPerson(ctx.person, sx(0, s), sy(0, s), ppm(s), '#d8564a', '#c4473a');
+    EXTRAS.forEach(function (e, i) {
+      if (i + 2 > p.people) return;
+      const d = p.s + (i + 1) * p.gap, z = d / 1000;
+      drawPerson(ctx[e.layer], sx(e.x, z), sy(0, z), ppm(z), e.top, e.arm);
+      setBlur(e.layer, blurPx(d));
+    });
     const frontD = p.s * 0.6;
     drawFront(ctx.front, W, Hh);
 
@@ -219,7 +230,7 @@
   }
 
   // souřadnice v metrech, počátek u nohou, y roste nahoru
-  function drawPerson(g, x0, y0, k) {
+  function drawPerson(g, x0, y0, k, top, arm) {
     g.save();
     g.translate(x0, y0);
     g.scale(k, -k);
@@ -256,12 +267,12 @@
     oval('#17171c', -0.09, 0.04, 0.085, 0.04);
     oval('#17171c', 0.09, 0.04, 0.085, 0.04);
     // ruce
-    line('#c4473a', 0.085, [-0.19, 1.34, -0.3, 1.12, -0.26, 0.86]);
-    line('#c4473a', 0.085, [0.19, 1.34, 0.3, 1.12, 0.26, 0.86]);
+    line(arm, 0.085, [-0.19, 1.34, -0.3, 1.12, -0.26, 0.86]);
+    line(arm, 0.085, [0.19, 1.34, 0.3, 1.12, 0.26, 0.86]);
     oval('#e8b594', -0.26, 0.81, 0.038, 0.055);
     oval('#e8b594', 0.26, 0.81, 0.038, 0.055);
     // svetr s proužky (detail pro posouzení ostrosti)
-    shape('#d8564a', [-0.07, 1.42, -0.2, 1.38, -0.22, 1.2, -0.17, 0.88, 0.17, 0.88, 0.22, 1.2, 0.2, 1.38, 0.07, 1.42]);
+    shape(top, [-0.07, 1.42, -0.2, 1.38, -0.22, 1.2, -0.17, 0.88, 0.17, 0.88, 0.22, 1.2, 0.2, 1.38, 0.07, 1.42]);
     g.strokeStyle = '#f4d9b8';
     g.lineWidth = 0.009;
     for (let y = 0.95; y < 1.3; y += 0.055) {

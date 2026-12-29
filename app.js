@@ -5,11 +5,14 @@
   const APERTURES = [1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 16];
   const BACKGROUNDS = [1, 3, 10, 30, 100];                 // m za postavou
   const MIN_D = 0.5, MAX_D = 30;                            // m
+  const PEOPLE = [1, 2, 3];
+  const GAP = 500;                                          // mm mezi osobami do hloubky
 
   const state = {
     compare: false,
     active: 'a',
     bg: 10,
+    people: 1,
     s: 2,                       // vzdálenost od postavy, společná pro A i B
     a: { sensor: 'ff', f: 50, N: 1.8 },
     b: { sensor: 'apsc', f: 35, N: 1.8 }
@@ -98,6 +101,10 @@
     });
   });
 
+  const peopleSelect = $('#people');
+  fill(peopleSelect, PEOPLE, String);
+  peopleSelect.addEventListener('change', function () { state.people = +peopleSelect.value; schedule(); });
+
   // „stejný záběr“: B dostane ohnisko, které zabere na svém čipu totéž co A
   const matchBtn = $('#match');
   const matchNote = $('#match-note');
@@ -127,7 +134,17 @@
     const node = view.node;
     const set = function (key, text) { $('[data-out=' + key + ']', node).textContent = text; };
 
-    Scene.render(view.stage, view.layers, { sensor: p.sensor, f: p.f, N: p.N, s: s, bg: bg });
+    Scene.render(view.stage, view.layers, {
+      sensor: p.sensor, f: p.f, N: p.N, s: s, bg: bg, people: state.people, gap: GAP
+    });
+
+    // první osoba je zaostřená, další stojí za ní
+    let sharp = 0;
+    for (let i = 0; i < state.people; i++) if (s + i * GAP <= r.far) sharp++;
+    $('.people-row', node).hidden = state.people === 1;
+    set('people', sharp + ' ze ' + state.people);
+    $('[data-label]', distance).textContent =
+      'Vzdálenost od ' + (state.people > 1 ? 'první osoby' : 'postavy');
 
     set('caption', sensor.name + ' · ' + p.f + ' mm · f/' + num(p.N, 1) + ' · ' + dist(s));
     $('output', distance).textContent = dist(s);
@@ -179,7 +196,7 @@
   // nastavení se ukládá do adresy (dá se poslat) a do prohlížeče (pro příští otevření)
   function encode() {
     const pack = function (p) { return [p.sensor, p.f, p.N].join(','); };
-    return 's=' + state.s + '&bg=' + state.bg + '&a=' + pack(state.a) + '&b=' + pack(state.b) +
+    return 's=' + state.s + '&bg=' + state.bg + '&p=' + state.people + '&a=' + pack(state.a) + '&b=' + pack(state.b) +
       (state.compare ? '&ab=1' : '');
   }
   // z cizího odkazu se berou jen hodnoty, které appka sama nabízí
@@ -188,6 +205,7 @@
     const s = parseFloat(q.get('s'));
     if (s >= MIN_D && s <= MAX_D) state.s = s;
     if (BACKGROUNDS.indexOf(+q.get('bg')) !== -1) state.bg = +q.get('bg');
+    state.people = PEOPLE.indexOf(+q.get('p')) !== -1 ? +q.get('p') : 1;
     ['a', 'b'].forEach(function (id) {
       const v = (q.get(id) || '').split(',');
       if (Object.prototype.hasOwnProperty.call(DOF.SENSORS, v[0])) state[id].sensor = v[0];
@@ -199,6 +217,7 @@
   function syncControls() {
     slider.value = toSlider(state.s);
     bgSelect.value = state.bg;
+    peopleSelect.value = state.people;
     ['a', 'b'].forEach(function (id) {
       ['sensor', 'f', 'N'].forEach(function (key) { views[id][key].value = state[id][key]; });
     });
