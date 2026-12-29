@@ -170,6 +170,20 @@
   try { saved = localStorage.getItem('theme') || 'auto'; } catch (e) { /* soukromý režim */ }
   setTheme(saved);
 
+  // offline režim; při otevření přímo ze souboru se nezapíná
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* appka funguje i bez něj */ });
+  }
+
+  // barva horní lišty v nainstalované appce podle zvoleného motivu
+  function paintBar() {
+    const color = getComputedStyle(document.body).backgroundColor;
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = color; });
+  }
+  themeBtns.forEach(function (b) { b.addEventListener('click', paintBar); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintBar);
+  paintBar();
+
   new ResizeObserver(schedule).observe($('#variants'));
   render();
 })();
