@@ -96,6 +96,19 @@ footer { display: flex; justify-content: center; margin-top: 16px; }
   font-weight: 700;
   place-items: center;
 }
+/* hloubka ostrosti v rohu náhledu, jen na mobilu, kde jsou výsledky pod ohybem */
+.tag {
+  display: none;
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .65);
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 figcaption { padding: 6px 2px 0; font-size: .85rem; color: var(--muted); text-align: center; }
 
 .controls, .results {
@@ -169,6 +182,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align
     margin-bottom: 4px;
   }
   .badge { top: 14px; }
+  .tag { display: block; }
 
   .compare .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 6px; }
   .compare .badge { display: grid; }
@@ -177,6 +191,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align
   .compare .preview { grid-row: 1; margin: 0; box-shadow: 0 0 0 4px var(--bg); }
   .compare .stage { border-radius: 8px; }
   .compare figcaption { font-size: .7rem; }
+  .compare .tag { top: 10px; right: 4px; padding: 1px 7px; font-size: .75rem; }
   .compare .badge { width: 20px; height: 20px; font-size: .75rem; top: 10px; left: 4px; }
   .compare #variants > .distance { grid-row: 2; margin-top: 4px; }
   .compare .panel { grid-row: 3; grid-column: 1 / -1; margin-top: 10px; }

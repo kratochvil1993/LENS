@@ -151,6 +151,7 @@
     set('caption', sensor.name + ' · ' + p.f + ' mm · f/' + num(p.N, 1) + ' · ' + dist(s));
     $('output', distance).textContent = dist(s);
     set('total', dist(r.total));
+    set('tag', dist(r.total));
     set('near', dist(r.near));
     set('far', dist(r.far));
     set('H', dist(r.H));
