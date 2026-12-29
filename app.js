@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const FOCALS = [14, 20, 24, 28, 35, 50, 70, 85, 105, 135, 200];
+  const FOCALS = [10, 14, 16, 20, 23, 24, 28, 33, 35, 50, 56, 70, 85, 105, 135, 200];
   const APERTURES = [1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 16];
   const BACKGROUNDS = [1, 3, 10, 30, 100];                 // m za postavou
   const MIN_D = 0.5, MAX_D = 30;                            // m
