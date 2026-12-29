@@ -114,11 +114,11 @@
       drawPerson(ctx[e.layer], sx(e.x, z), sy(0, z), ppm(z), e.top, e.arm);
       setBlur(e.layer, blurPx(d));
     });
-    // šipka nad každou ostrou osobou; u jediné není co rozlišovat
+    // zaostřovací rámeček kolem obličeje každé ostré osoby; u jediné není co rozlišovat
     if (p.people > 1) {
       [0].concat(EXTRAS.map(function (e) { return e.x; })).slice(0, p.people).forEach(function (x, i) {
         const d = p.s + i * p.gap, z = d / 1000;
-        if (d <= p.far) drawMark(ctx.marks, W, sx(x, z), sy(1.76, z));
+        if (d <= p.far) drawMark(ctx.marks, sx(x, z), sy(1.56, z), ppm(z));
       });
     }
     const frontD = p.s * 0.6;
@@ -237,22 +237,24 @@
     }
   }
 
-  // šipka mířící dolů; když je hlava nad záběrem, drží se u horního okraje
-  function drawMark(g, W, x, y) {
-    if (x < 0 || x > W) return;
-    const a = Math.max(W * 0.022, 6);
-    const tip = Math.max(y - a * 0.4, a * 1.6);
+  // čtyři rohy jako při potvrzení zaostření ve foťáku; k je px na metr
+  function drawMark(g, x, y, k) {
+    const a = Math.max(0.19 * k, 7);            // polovina strany
+    const arm = a * 0.45;
     g.beginPath();
-    g.moveTo(x, tip);
-    g.lineTo(x - a, tip - a * 1.3);
-    g.lineTo(x + a, tip - a * 1.3);
-    g.closePath();
-    g.lineJoin = 'round';
-    g.lineWidth = 3;
-    g.strokeStyle = 'rgba(0,0,0,.65)';
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+      const cx = x + c[0] * a, cy = y + c[1] * a;
+      g.moveTo(cx - c[0] * arm, cy);
+      g.lineTo(cx, cy);
+      g.lineTo(cx, cy - c[1] * arm);
+    });
+    g.lineCap = g.lineJoin = 'round';
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(0,0,0,.55)';
     g.stroke();
-    g.fillStyle = '#f5a04a';
-    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = '#4ade80';
+    g.stroke();
   }
 
   // souřadnice v metrech, počátek u nohou, y roste nahoru

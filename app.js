@@ -156,6 +156,7 @@
     let sharp = 0;
     for (let i = 0; i < state.people; i++) if (s + i * GAP <= r.far) sharp++;
     $('.people-row', node).hidden = state.people === 1;
+    $('.focus-key', node).hidden = state.people === 1;
     set('people', sharp + ' ze ' + state.people);
     $('[data-label]', distance).textContent =
       'Vzdálenost od ' + (state.people > 1 ? 'první osoby' : 'postavy');
