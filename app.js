@@ -10,8 +10,9 @@
     compare: false,
     active: 'a',
     bg: 10,
-    a: { sensor: 'ff', f: 50, N: 1.8, s: 2 },
-    b: { sensor: 'apsc', f: 35, N: 1.8, s: 2 }
+    s: 2,                       // vzdálenost od postavy, společná pro A i B
+    a: { sensor: 'ff', f: 50, N: 1.8 },
+    b: { sensor: 'apsc', f: 35, N: 1.8 }
   };
 
   const $ = function (sel, el) { return (el || document).querySelector(sel); };
@@ -52,8 +53,7 @@
       stage: $('.stage', node),
       sensor: $('[name=sensor]', node),
       f: $('[name=f]', node),
-      N: $('[name=N]', node),
-      s: $('[name=s]', node)
+      N: $('[name=N]', node)
     };
     view.layers = Scene.create(view.stage);
     $('.badge', node).textContent = id.toUpperCase();
@@ -62,17 +62,29 @@
     view.sensor.value = state[id].sensor;
     view.f.value = state[id].f;
     view.N.value = state[id].N;
-    view.s.value = toSlider(state[id].s);
 
     node.addEventListener('input', function () {
       state[id].sensor = view.sensor.value;
       state[id].f = +view.f.value;
       state[id].N = +view.N.value;
-      state[id].s = toDistance(+view.s.value);
       schedule();
     });
     views[id] = view;
   });
+
+  // jeden posuvník vzdálenosti: v porovnání stojí mimo nastavení A a B
+  const distance = $('#distance');
+  const slider = $('input', distance);
+  slider.value = toSlider(state.s);
+  slider.addEventListener('input', function (e) {
+    e.stopPropagation();
+    state.s = toDistance(+slider.value);
+    schedule();
+  });
+  function placeDistance() {
+    const parent = state.compare ? $('#variants') : $('.controls', views.a.node);
+    if (distance.parentNode !== parent) parent.appendChild(distance);
+  }
 
   const bgSelect = $('#bg');
   fill(bgSelect, BACKGROUNDS, function (v) { return v + ' m za postavou'; });
@@ -92,7 +104,7 @@
 
   function renderView(id) {
     const view = views[id], p = state[id];
-    const s = p.s * 1000, bg = state.bg * 1000;
+    const s = state.s * 1000, bg = state.bg * 1000;
     const sensor = DOF.SENSORS[p.sensor];
     const r = DOF.compute(p.sensor, p.f, p.N, s);
     const node = view.node;
@@ -101,7 +113,7 @@
     Scene.render(view.stage, view.layers, { sensor: p.sensor, f: p.f, N: p.N, s: s, bg: bg });
 
     set('caption', sensor.name + ' · ' + p.f + ' mm · f/' + num(p.N, 1) + ' · ' + dist(s));
-    set('s', dist(s));
+    $('output', distance).textContent = dist(s);
     set('total', dist(r.total));
     set('near', dist(r.near));
     set('far', dist(r.far));
@@ -131,6 +143,7 @@
       btn.setAttribute('aria-pressed', btn.dataset.tab === state.active);
     });
     views.b.node.hidden = !state.compare;
+    placeDistance();
     renderView('a');
     if (state.compare) renderView('b');
   }

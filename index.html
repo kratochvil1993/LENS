@@ -38,6 +38,11 @@
 
     <div id="variants"></div>
 
+    <label class="distance" id="distance">
+      <span>Vzdálenost od postavy <output></output></span>
+      <input type="range" min="0" max="1000">
+    </label>
+
     <p class="note">
       Modelový výpočet tenké čočky. Ostrost se posuzuje s rozptylovým kroužkem
       0,030 mm (full frame) a 0,020 mm (APS-C, crop 1,5×). Skutečné objektivy se
@@ -64,10 +69,6 @@
           </label>
           <label>Ohnisko <select name="f"></select></label>
           <label>Clona <select name="N"></select></label>
-          <label class="distance">
-            <span>Vzdálenost od postavy <output data-out="s"></output></span>
-            <input type="range" name="s" min="0" max="1000">
-          </label>
         </div>
 
         <div class="results">
