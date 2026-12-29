@@ -59,11 +59,8 @@
     $('.badge', node).textContent = id.toUpperCase();
     fill(view.f, FOCALS, function (v) { return v + ' mm'; });
     fill(view.N, APERTURES, function (v) { return 'f/' + num(v, 1); });
-    view.sensor.value = state[id].sensor;
-    view.f.value = state[id].f;
-    view.N.value = state[id].N;
-
     node.addEventListener('input', function () {
+      matchNote.textContent = '';
       state[id].sensor = view.sensor.value;
       state[id].f = +view.f.value;
       state[id].N = +view.N.value;
@@ -75,7 +72,6 @@
   // jeden posuvník vzdálenosti: v porovnání stojí mimo nastavení A a B
   const distance = $('#distance');
   const slider = $('input', distance);
-  slider.value = toSlider(state.s);
   slider.addEventListener('input', function (e) {
     e.stopPropagation();
     state.s = toDistance(+slider.value);
@@ -88,13 +84,34 @@
 
   const bgSelect = $('#bg');
   fill(bgSelect, BACKGROUNDS, function (v) { return v + ' m za postavou'; });
-  bgSelect.value = state.bg;
   bgSelect.addEventListener('change', function () { state.bg = +bgSelect.value; schedule(); });
 
-  const compareBtn = $('#compare');
-  compareBtn.addEventListener('click', function () {
-    state.compare = !state.compare;
-    state.active = 'a';
+  const modeBtns = document.querySelectorAll('[data-mode]');
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const compare = btn.dataset.mode === 'compare';
+      if (compare === state.compare) return;
+      state.compare = compare;
+      state.active = 'a';
+      matchNote.textContent = '';
+      schedule();
+    });
+  });
+
+  // „stejný záběr“: B dostane ohnisko, které zabere na svém čipu totéž co A
+  const matchBtn = $('#match');
+  const matchNote = $('#match-note');
+  matchBtn.addEventListener('click', function () {
+    const widthA = DOF.SENSORS[state.a.sensor].w / state.a.f;
+    const wB = DOF.SENSORS[state.b.sensor].w;
+    // nejbližší z nabízených ohnisek, porovnává se poměrem
+    const off = function (f) { return Math.abs(Math.log(wB / f / widthA)); };
+    state.b.f = FOCALS.reduce(function (best, f) { return off(f) < off(best) ? f : best; });
+    views.b.f.value = state.b.f;
+    const diff = Math.round((wB / state.b.f / widthA - 1) * 100);
+    matchNote.textContent = 'B nastaveno na ' + state.b.f + '\u00a0mm: ' + (Math.abs(diff) <= 3
+      ? 'zabírá prakticky totéž co A.'
+      : 'nejbližší ohnisko v nabídce, záběr je o ' + Math.abs(diff) + '\u00a0% ' + (diff > 0 ? 'širší' : 'užší') + ' než u A.');
     schedule();
   });
 
@@ -138,14 +155,18 @@
   function render() {
     app.classList.toggle('compare', state.compare);
     app.dataset.active = state.active;
-    compareBtn.setAttribute('aria-pressed', state.compare);
+    modeBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', (btn.dataset.mode === 'compare') === state.compare);
+    });
     document.querySelectorAll('[data-tab]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.dataset.tab === state.active);
     });
     views.b.node.hidden = !state.compare;
+    matchBtn.hidden = !state.compare;
     placeDistance();
     renderView('a');
     if (state.compare) renderView('b');
+    save();
   }
 
   let queued = false;
@@ -154,6 +175,57 @@
     queued = true;
     requestAnimationFrame(function () { queued = false; render(); });
   }
+
+  // nastavení se ukládá do adresy (dá se poslat) a do prohlížeče (pro příští otevření)
+  function encode() {
+    const pack = function (p) { return [p.sensor, p.f, p.N].join(','); };
+    return 's=' + state.s + '&bg=' + state.bg + '&a=' + pack(state.a) + '&b=' + pack(state.b) +
+      (state.compare ? '&ab=1' : '');
+  }
+  // z cizího odkazu se berou jen hodnoty, které appka sama nabízí
+  function decode(text) {
+    const q = new URLSearchParams(text);
+    const s = parseFloat(q.get('s'));
+    if (s >= MIN_D && s <= MAX_D) state.s = s;
+    if (BACKGROUNDS.indexOf(+q.get('bg')) !== -1) state.bg = +q.get('bg');
+    ['a', 'b'].forEach(function (id) {
+      const v = (q.get(id) || '').split(',');
+      if (Object.prototype.hasOwnProperty.call(DOF.SENSORS, v[0])) state[id].sensor = v[0];
+      if (FOCALS.indexOf(+v[1]) !== -1) state[id].f = +v[1];
+      if (APERTURES.indexOf(+v[2]) !== -1) state[id].N = +v[2];
+    });
+    state.compare = q.get('ab') === '1';
+  }
+  function syncControls() {
+    slider.value = toSlider(state.s);
+    bgSelect.value = state.bg;
+    ['a', 'b'].forEach(function (id) {
+      ['sensor', 'f', 'N'].forEach(function (key) { views[id][key].value = state[id][key]; });
+    });
+  }
+  // se zpožděním: Safari odmítá příliš časté přepisování adresy při tažení posuvníku
+  let saveTimer = 0;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      const text = encode();
+      try { history.replaceState(null, '', '#' + text); } catch (e) { /* nevadí */ }
+      try { localStorage.setItem('state', text); } catch (e) { /* soukromý režim */ }
+    }, 300);
+  }
+  let stored = location.hash.slice(1);
+  if (!stored) {
+    try { stored = localStorage.getItem('state') || ''; } catch (e) { /* soukromý režim */ }
+  }
+  if (stored) decode(stored);
+  syncControls();
+  window.addEventListener('hashchange', function () {
+    decode(location.hash.slice(1));
+    state.active = 'a';
+    matchNote.textContent = '';
+    syncControls();
+    schedule();
+  });
 
   // motiv: auto / světlý / tmavý
   const themeBtns = document.querySelectorAll('[data-theme-set]');

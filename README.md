@@ -23,6 +23,6 @@ Po nasazení na GitHub Pages jde appku nainstalovat a funguje i bez signálu.
 | --- | --- |
 | `dof.js` | výpočty (hyperfokální vzdálenost, meze ostrosti, rozostření) |
 | `scene.js` | kreslená scéna a rozostření vrstev |
-| `app.js` | ovládání, porovnání A/B, motiv |
+| `app.js` | ovládání, porovnání A/B, uložení nastavení do adresy, motiv |
 | `sw.js` | offline režim |
 | `manifest.webmanifest`, `icons/` | instalace na plochu |

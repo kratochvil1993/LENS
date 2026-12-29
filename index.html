@@ -24,7 +24,7 @@
   <main id="app" data-active="a">
     <header>
       <h1>Hloubka ostrosti</h1>
-      <div class="theme" role="group" aria-label="Barevný motiv">
+      <div class="segmented theme" role="group" aria-label="Barevný motiv">
         <button type="button" data-theme-set="auto">Auto</button>
         <button type="button" data-theme-set="light">Světlý</button>
         <button type="button" data-theme-set="dark">Tmavý</button>
@@ -33,8 +33,15 @@
 
     <div class="toolbar">
       <label class="bg">Pozadí <select id="bg"></select></label>
-      <button type="button" id="compare" aria-pressed="false">Porovnat A/B</button>
+      <div class="actions">
+        <button type="button" id="match" hidden>Stejný záběr jako A</button>
+        <div class="segmented" role="group" aria-label="Režim zobrazení">
+          <button type="button" data-mode="single" aria-pressed="true">Jedno nastavení</button>
+          <button type="button" data-mode="compare" aria-pressed="false">Porovnání A/B</button>
+        </div>
+      </div>
     </div>
+    <p class="note match-note" id="match-note" role="status"></p>
 
     <div class="tabs" role="group" aria-label="Které nastavení upravit">
       <button type="button" data-tab="a">Nastavení A</button>
