@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simulátor hloubky ostrosti</title>
+  <meta name="description" content="Vyzkoušej, jak čip, ohnisko, clona a vzdálenost mění hloubku ostrosti a rozostření pozadí.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23e8842c' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e8842c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <main id="app" data-active="a">
+    <header>
+      <h1>Hloubka ostrosti</h1>
+      <div class="theme" role="group" aria-label="Barevný motiv">
+        <button type="button" data-theme-set="auto">Auto</button>
+        <button type="button" data-theme-set="light">Světlý</button>
+        <button type="button" data-theme-set="dark">Tmavý</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label class="bg">Pozadí <select id="bg"></select></label>
+      <button type="button" id="compare" aria-pressed="false">Porovnat A/B</button>
+    </div>
+
+    <div class="tabs" role="group" aria-label="Které nastavení upravit">
+      <button type="button" data-tab="a">Nastavení A</button>
+      <button type="button" data-tab="b">Nastavení B</button>
+    </div>
+
+    <div id="variants"></div>
+
+    <p class="note">
+      Modelový výpočet tenké čočky. Ostrost se posuzuje s rozptylovým kroužkem
+      0,030 mm (full frame) a 0,020 mm (APS-C, crop 1,5×). Skutečné objektivy se
+      mohou mírně lišit.
+    </p>
+    <noscript><p class="note">Simulátor potřebuje zapnutý JavaScript.</p></noscript>
+  </main>
+
+  <template id="variant">
+    <section class="variant">
+      <figure class="preview">
+        <div class="stage" role="img" aria-label="Náhled: postava s rozostřeným pozadím a popředím"></div>
+        <span class="badge"></span>
+        <figcaption data-out="caption"></figcaption>
+      </figure>
+
+      <div class="panel">
+        <div class="controls">
+          <label>Čip
+            <select name="sensor">
+              <option value="ff">Full frame</option>
+              <option value="apsc">APS-C</option>
+            </select>
+          </label>
+          <label>Ohnisko <select name="f"></select></label>
+          <label>Clona <select name="N"></select></label>
+          <label class="distance">
+            <span>Vzdálenost od postavy <output data-out="s"></output></span>
+            <input type="range" name="s" min="0" max="1000">
+          </label>
+        </div>
+
+        <div class="results">
+          <p class="total">Hloubka ostrosti <strong data-out="total"></strong></p>
+          <div class="axis" aria-hidden="true">
+            <div class="track"><i class="zone"></i><i class="mark subject"></i><i class="mark back"></i></div>
+            <div class="legend"><span class="k-zone">ostrá zóna</span><span class="k-subject">postava</span><span class="k-back">pozadí</span></div>
+          </div>
+          <dl>
+            <div><dt>Ostré od</dt><dd data-out="near"></dd></div>
+            <div><dt>Ostré do</dt><dd data-out="far"></dd></div>
+            <div><dt>Rozostření pozadí</dt><dd data-out="blur"></dd></div>
+            <div><dt>Hyperfokální vzd.</dt><dd data-out="H"></dd></div>
+            <div><dt>Ekv. ohnisko (FF)</dt><dd data-out="eq"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <script src="dof.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
