@@ -106,6 +106,8 @@
   peopleSelect.addEventListener('change', function () { state.people = +peopleSelect.value; schedule(); });
 
   // „stejný záběr“: B dostane ohnisko, které zabere na svém čipu totéž co A
+  // tlačítko patří k nastavení B, které mění
+  $('.controls', views.b.node).appendChild($('#match-tools').content);
   const matchBtn = $('#match');
   const matchNote = $('#match-note');
   matchBtn.addEventListener('click', function () {
@@ -179,7 +181,6 @@
       btn.setAttribute('aria-pressed', btn.dataset.tab === state.active);
     });
     views.b.node.hidden = !state.compare;
-    matchBtn.hidden = !state.compare;
     placeDistance();
     renderView('a');
     if (state.compare) renderView('b');

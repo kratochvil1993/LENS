@@ -24,11 +24,6 @@
   <main id="app" data-active="a">
     <header>
       <h1>Hloubka ostrosti</h1>
-      <div class="segmented theme" role="group" aria-label="Barevný motiv">
-        <button type="button" data-theme-set="auto">Auto</button>
-        <button type="button" data-theme-set="light">Světlý</button>
-        <button type="button" data-theme-set="dark">Tmavý</button>
-      </div>
     </header>
 
     <div class="toolbar">
@@ -37,14 +32,12 @@
         <label class="bg">Osoby <select id="people"></select></label>
       </div>
       <div class="actions">
-        <button type="button" id="match" hidden>Stejný záběr jako A</button>
-        <div class="segmented" role="group" aria-label="Režim zobrazení">
+        <div class="segmented modes" role="group" aria-label="Režim zobrazení">
           <button type="button" data-mode="single" aria-pressed="true">Jedno nastavení</button>
           <button type="button" data-mode="compare" aria-pressed="false">Porovnání A/B</button>
         </div>
       </div>
     </div>
-    <p class="note match-note" id="match-note" role="status"></p>
 
     <div class="tabs" role="group" aria-label="Které nastavení upravit">
       <button type="button" data-tab="a">Nastavení A</button>
@@ -63,6 +56,13 @@
       0,030 mm (full frame) a 0,020 mm (APS-C, crop 1,5×). Skutečné objektivy se
       mohou mírně lišit.
     </p>
+    <footer>
+      <div class="segmented theme" role="group" aria-label="Barevný motiv">
+        <button type="button" data-theme-set="auto">Auto</button>
+        <button type="button" data-theme-set="light">Světlý</button>
+        <button type="button" data-theme-set="dark">Tmavý</button>
+      </div>
+    </footer>
     <noscript><p class="note">Simulátor potřebuje zapnutý JavaScript.</p></noscript>
   </main>
 
@@ -90,6 +90,7 @@
           <p class="total">Hloubka ostrosti <strong data-out="total"></strong></p>
           <div class="axis" aria-hidden="true">
             <div class="track"><i class="zone"></i><i class="mark subject"></i><i class="mark back"></i></div>
+            <div class="ticks"><span style="left:7.86%">0,5 m</span><span style="left:29.16%">2 m</span><span style="left:53.9%">10 m</span><span style="left:89.35%">100 m</span></div>
             <div class="legend"><span class="k-zone">ostrá zóna</span><span class="k-subject">postava</span><span class="k-back">pozadí</span></div>
           </div>
           <dl>
@@ -103,6 +104,11 @@
         </div>
       </div>
     </section>
+  </template>
+
+  <template id="match-tools">
+    <button type="button" id="match">Stejný záběr jako A</button>
+    <p class="note match-note" id="match-note" role="status"></p>
   </template>
 
   <script src="dof.js"></script>
